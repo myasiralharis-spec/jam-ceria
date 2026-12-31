@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Jam Ceria — Aplikasi belajar membaca jam analog dan jam digital penuh warna untuk anak usia 10 tahun." />
+  <meta name="theme-color" content="#ff6b9d" />
+  <title>Jam Ceria — Belajar Baca Jam Analog &amp; Digital</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(155deg, #fff0f6 0%, #fff7ed 48%, #f0f9ff 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --card-soft: #fff5f8;
+      --border: rgba(244, 114, 182, 0.24);
+      --text: #3b1d36;
+      --muted: #7c5673;
+      --primary: #ec4899;
+      --primary-dark: #db2777;
+      --secondary: #06b6d4;
+      --accent: #f59e0b;
+      --mint: #10b981;
+      --hour-hand: #f43f5e;
+      --min-hand: #0ea5e9;
+      --clock-rim-1: #ff7eb3;
+      --clock-rim-2: #ffb86c;
+      --clock-face: #ffffff;
+      --clock-arc: rgba(56, 189, 248, 0.18);
+      --digital-bg: #2a1432;
+      --digital-text: #ffd6f0;
+      --digital-glow: rgba(244, 114, 182, 0.45);
+      --shadow: 0 14px 34px rgba(190, 62, 128, 0.14);
+    }
+
+    body[data-theme="rainbow"] {
+      --bg-grad: linear-gradient(155deg, #eef2ff 0%, #fdf2f8 46%, #ecfeff 100%);
+      --card-soft: #f5f3ff;
+      --border: rgba(139, 92, 246, 0.24);
+      --text: #272048;
+      --muted: #655c8d;
+      --primary: #8b5cf6;
+      --primary-dark: #7c3aed;
+      --secondary: #f97316;
+      --hour-hand: #ec4899;
+      --min-hand: #6366f1;
+      --clock-rim-1: #a78bfa;
+      --clock-rim-2: #38bdf8;
+      --clock-arc: rgba(139, 92, 246, 0.16);
+      --digital-bg: #1e1b4b;
+      --digital-text: #a5f3fc;
+      --digital-glow: rgba(56, 189, 248, 0.45);
+      --shadow: 0 14px 34px rgba(99, 102, 241, 0.15);
+    }
+
+    body[data-theme="garden"] {
+      --bg-grad: linear-gradient(155deg, #ecfdf5 0%, #fefce8 50%, #fff1f2 100%);
+      --card-soft: #f0fdf4;
+      --border: rgba(16, 185, 129, 0.24);
+      --text: #1b3a2e;
+      --muted: #527365;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --secondary: #f43f5e;
+      --hour-hand: #f97316;
+      --min-hand: #10b981;
+      --clock-rim-1: #34d399;
+      --clock-rim-2: #fbbf24;
+      --clock-arc: rgba(52, 211, 153, 0.18);
+      --digital-bg: #122b23;
+      --digital-text: #fef08a;
+      --digital-glow: rgba(250, 204, 21, 0.4);
+      --shadow: 0 14px 34px rgba(16, 185, 129, 0.14);
+    }
+
+    body[data-theme="galaxy"] {
+      --bg-grad: linear-gradient(155deg, #1d1536 0%, #2e1a47 50%, #172542 100%);
+      --card: rgba(38, 28, 66, 0.9);
+      --card-soft: rgba(56, 41, 94, 0.85);
+      --border: rgba(244, 180, 255, 0.22);
+      --text: #fdf4ff;
+      --muted: #d8c3e8;
+      --primary: #f472b6;
+      --primary-dark: #ec4899;
+      --secondary: #38bdf8;
+      --hour-hand: #fb7185;
+      --min-hand: #38bdf8;
+      --clock-rim-1: #f472b6;
+      --clock-rim-2: #60a5fa;
+      --clock-face: #231a40;
+      --clock-arc: rgba(56, 189, 248, 0.22);
+      --digital-bg: #120b24;
+      --digital-text: #fde047;
+      --digital-glow: rgba(253, 224, 71, 0.45);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Segoe UI", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Decorative floating soft blobs */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(48px);
+      opacity: 0.32;
+    }
+
+    .blob-1 { width: 240px; height: 240px; background: #ff8ec7; top: -60px; left: -60px; }
+    .blob-2 { width: 260px; height: 260px; background: #7dd3fc; bottom: -80px; right: -60px; }
+    .blob-3 { width: 190px; height: 190px; background: #fde047; top: 45%; right: -50px; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--clock-rim-1), var(--clock-rim-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #713f12;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(202, 138, 4, 0.28);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .theme-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card-soft);
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+    }
+
+    .theme-dot {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    }
+
+    .theme-dot.active {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 18px;
+      padding: 10px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* Main Workspace Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1.05fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Clock Panel */
+    .clock-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .clock-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .daypart-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toggle-label input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .clock-wrap {
+      position: relative;
+      width: min(320px, 82vw);
+      height: min(320px, 82vw);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #analog-clock {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      filter: drop-shadow(0 12px 24px rgba(190, 62, 128, 0.16));
+    }
+
+    #analog-clock:active {
+      cursor: grabbing;
+    }
+
+    .hand-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+    }
+
+    .swatch-bar {
+      width: 16px;
+      height: 6px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* Right Interactive Panel */
+    .info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .digital-box {
+      background: var(--digital-bg);
+      border-radius: 22px;
+      padding: 16px 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .digital-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .digital-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .format-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .fmt-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .fmt-btn.active {
+      background: #ffffff;
+      color: #2a1432;
+    }
+
+    .digital-time {
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, monospace;
+      font-size: clamp(40px, 9vw, 54px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--digital-text);
+      text-shadow: 0 0 22px var(--digital-glow);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .digital-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .reading-card {
+      background: var(--card-soft);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+    }
+
+    .reading-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .reading-main {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .reading-alt {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .tip-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chip-btn.accent {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .daypart-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .day-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .day-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Quiz & Challenge UI */
+    .level-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lvl-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lvl-btn.active {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .prompt-card {
+      background: var(--card-soft);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 15px 16px;
+    }
+
+    .prompt-card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .prompt-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .target-big {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--digital-bg);
+      color: var(--digital-text);
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+      font-size: 32px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 16px;
+      letter-spacing: 0.06em;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      border: 2.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 14px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .opt-btn:active {
+      transform: scale(0.97);
+    }
+
+    .opt-time {
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .opt-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    body[data-theme="galaxy"] .opt-btn.correct {
+      color: #a7f3d0;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: #f43f5e;
+    }
+
+    .feedback-banner {
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.good {
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px solid rgba(16, 185, 129, 0.45);
+      color: #047857;
+    }
+
+    body[data-theme="galaxy"] .feedback-banner.good {
+      color: #6ee7b7;
+    }
+
+    .feedback-banner.try {
+      background: rgba(245, 158, 11, 0.18);
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      color: #92400e;
+    }
+
+    body[data-theme="galaxy"] .feedback-banner.try {
+      color: #fde68a;
+    }
+
+    .primary-cta {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+      transition: transform 0.12s ease;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.98);
+    }
+
+    /* Sticker Shelf Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 10, 28, 0.62);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .modal-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sticker-item {
+      background: var(--card-soft);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 6px;
+      text-align: center;
+      transition: transform 0.15s ease;
+    }
+
+    .sticker-item.locked {
+      opacity: 0.45;
+      filter: grayscale(0.8);
+    }
+
+    .sticker-emoji {
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .sticker-name {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .sticker-req {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body data-theme="candy">
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">&#128338;</div>
+        <div>
+          <h1>Jam Ceria</h1>
+          <p>Belajar Jam Analog &amp; Digital</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-stickers" class="star-pill" type="button" title="Lihat Koleksi Stiker">
+          <span>&#11088;</span>
+          <span id="star-count">0</span>
+          <span style="font-size:11px;opacity:0.85;">Stiker</span>
+        </button>
+
+        <div class="theme-dots" role="group" aria-label="Pilih tema warna">
+          <button class="theme-dot active" data-theme="candy" style="background:linear-gradient(135deg,#ff7eb3,#ffb86c)" title="Permen Stroberi"></button>
+          <button class="theme-dot" data-theme="rainbow" style="background:linear-gradient(135deg,#a78bfa,#38bdf8)" title="Pelangi Pastel"></button>
+          <button class="theme-dot" data-theme="garden" style="background:linear-gradient(135deg,#34d399,#fbbf24)" title="Taman Bunga"></button>
+          <button class="theme-dot" data-theme="galaxy" style="background:linear-gradient(135deg,#3b1d6a,#f472b6)" title="Bintang Malam"></button>
+        </div>
+
+        <button id="btn-sound" class="pill-btn" type="button" title="Suara">&#128266; ON</button>
+      </div>
+    </header>
+
+    <!-- Mode Navigation Tabs -->
+    <nav class="tabs" aria-label="Pilih mode belajar">
+      <button id="tab-explore" class="tab-btn active" type="button">&#127775; Jelajah Jam</button>
+      <button id="tab-quiz" class="tab-btn" type="button">&#127919; Tebak Digital</button>
+      <button id="tab-set" class="tab-btn" type="button">&#128308; Putar Jarum</button>
+      <button id="tab-story" class="tab-btn" type="button">&#128171; 24 Jam &amp; Soal</button>
+    </nav>
+
+    <!-- Main 2-Column Learning Space -->
+    <section class="main-grid">
+      <!-- Left: Interactive Colorful Analog Clock -->
+      <div class="panel clock-panel">
+        <div class="clock-top-row">
+          <div id="daypart-badge" class="daypart-badge">&#9728;&#65039; Pagi</div>
+          <label class="toggle-label">
+            <input id="toggle-minute-help" type="checkbox" checked />
+            Angka Menit (5, 10...)
+          </label>
+        </div>
+
+        <div class="clock-wrap">
+          <canvas id="analog-clock" width="360" height="360" aria-label="Jam analog interaktif"></canvas>
+        </div>
+
+        <div class="hand-legend">
+          <span class="legend-chip">
+            <span class="swatch-bar" style="background:var(--hour-hand);"></span>
+            Jarum Pendek = Jam
+          </span>
+          <span class="legend-chip">
+            <span class="swatch-bar" style="background:var(--min-hand);"></span>
+            Jarum Panjang = Menit
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Dynamic Mode Panel -->
+      <div class="panel info-panel">
+        <!-- MODE 1: JELAJAH JAM -->
+        <div id="view-explore" class="info-panel" style="gap:12px;">
+          <div class="digital-box">
+            <div class="digital-top">
+              <span class="digital-tag">Jam Digital</span>
+              <div class="format-switch" role="group" aria-label="Format 12 atau 24 jam">
+                <button id="fmt-12" class="fmt-btn" type="button">12 Jam</button>
+                <button id="fmt-24" class="fmt-btn active" type="button">24 Jam</button>
+              </div>
+            </div>
+            <div id="digital-display" class="digital-time">07:30</div>
+            <div id="digital-sub" class="digital-sub">07:30 Pagi (Format 24 jam: 07:30)</div>
+          </div>
+
+          <div class="reading-card">
+            <div class="reading-label">Cara Membaca Jam</div>
+            <p id="reading-main" class="reading-main">Pukul 7 lewat 30 menit</p>
+            <p id="reading-alt" class="reading-alt">Bisa juga dibaca: <strong>Setengah 8 pagi</strong></p>
+            <div id="reading-tip" class="tip-box"></div>
+          </div>
+
+          <div class="daypart-row" role="group" aria-label="Pilih waktu hari">
+            <button class="day-btn active" data-period="pagi" type="button">&#9728;&#65039; Pagi</button>
+            <button class="day-btn" data-period="siang" type="button">&#127774; Siang</button>
+            <button class="day-btn" data-period="sore" type="button">&#127751; Sore</button>
+            <button class="day-btn" data-period="malam" type="button">&#127769; Malam</button>
+          </div>
+
+          <div class="quick-grid">
+            <button id="btn-minus-5" class="chip-btn" type="button">- 5 Menit</button>
+            <button id="btn-plus-5" class="chip-btn" type="button">+ 5 Menit</button>
+            <button id="btn-plus-15" class="chip-btn" type="button">+ 15 Menit</button>
+            <button id="btn-plus-1h" class="chip-btn" type="button">+ 1 Jam</button>
+            <button id="btn-random" class="chip-btn accent" type="button">&#127922; Acak Jam</button>
+            <button id="btn-now" class="chip-btn" type="button">&#9200; Jam Sekarang</button>
+          </div>
+        </div>
+
+        <!-- MODE 2: TEBAK DIGITAL (Analog -> Digital Quiz) -->
+        <div id="view-quiz" class="info-panel hidden" style="gap:12px;">
+          <div class="level-bar" role="group" aria-label="Pilih tingkat kesulitan">
+            <button class="lvl-btn active" data-lvl="1" type="button">Level 1: Tepat &amp; Setengah</button>
+            <button class="lvl-btn" data-lvl="2" type="button">Level 2: Kelipatan 5</button>
+            <button class="lvl-btn" data-lvl="3" type="button">Level 3: Menit Bebas</button>
+          </div>
+
+          <div class="prompt-card">
+            <h2 id="quiz-title">Lihat jam analog di samping! Pukul berapa sekarang?</h2>
+            <p id="quiz-subtitle">Perhatikan jarum pendek (jam) dan jarum panjang (menit), lalu pilih jam digital yang benar.</p>
+          </div>
+
+          <div id="quiz-options" class="options-grid"></div>
+          <div id="quiz-feedback" class="feedback-banner"></div>
+          <button id="btn-quiz-next" class="primary-cta hidden" type="button">Soal Berikutnya &#10140;</button>
+        </div>
+
+        <!-- MODE 3: PUTAR JARUM (Digital -> Analog Challenge) -->
+        <div id="view-set" class="info-panel hidden" style="gap:12px;">
+          <div class="level-bar" role="group" aria-label="Tingkat kesulitan putar jarum">
+            <button class="lvl-btn active" data-setlvl="1" type="button">Level 1: Mudah</button>
+            <button class="lvl-btn" data-setlvl="2" type="button">Level 2: Kelipatan 5</button>
+            <button class="lvl-btn" data-setlvl="3" type="button">Level 3: Tantangan</button>
+          </div>
+
+          <div class="prompt-card">
+            <h2>Putar jarum jam analog sesuai waktu ini!</h2>
+            <p id="set-reading-hint">Seret ujung jarum panjang (biru) atau jarum pendek (merah muda) pada jam.</p>
+            <div id="set-target-digital" class="target-big">09:15</div>
+          </div>
+
+          <div class="quick-grid">
+            <button id="set-minus-5" class="chip-btn" type="button">- 5 Mnt</button>
+            <button id="set-plus-1" class="chip-btn" type="button">+ 1 Mnt</button>
+            <button id="set-plus-5" class="chip-btn" type="button">+ 5 Mnt</button>
+          </div>
+
+          <div id="set-feedback" class="feedback-banner"></div>
+
+          <button id="btn-check-set" class="primary-cta" type="button">&#10004; Cek Jawabanku!</button>
+          <button id="btn-next-set" class="primary-cta hidden" type="button">Tantangan Berikutnya &#10140;</button>
+        </div>
+
+        <!-- MODE 4: 24 JAM & SOAL CERITA (Age 10 SD Curriculum) -->
+        <div id="view-story" class="info-panel hidden" style="gap:12px;">
+          <div class="prompt-card">
+            <div class="reading-label" id="story-badge">Tantangan 24 Jam &amp; Durasi</div>
+            <h2 id="story-question">Memuat soal cerita...</h2>
+            <p id="story-hint">Lihat petunjuk pada jam analog untuk membantumu menghitung!</p>
+          </div>
+
+          <div id="story-options" class="options-grid"></div>
+          <div id="story-feedback" class="feedback-banner"></div>
+          <button id="btn-story-next" class="primary-cta hidden" type="button">Soal Cerita Berikutnya &#10140;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticker Collection Modal -->
+  <div id="sticker-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Koleksi Stiker Waktumu! &#127775;</h3>
+      <p id="sticker-summary">Kumpulkan bintang dari kuis &amp; tantangan untuk membuka semua stiker lucu!</p>
+      <div id="sticker-grid" class="sticker-grid"></div>
+      <button id="btn-close-stickers" class="primary-cta" type="button">Tutup &amp; Lanjut Main</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CHEERFUL WEB AUDIO SOUND ENGINE (Marimba & Celebration Sparkles)
+    // =========================================================================
+    class KidSFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new Ctx();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      tone(freq, dur = 0.12, type = 'sine', vol = 0.16, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+      tick() {
+        this.tone(720, 0.045, 'triangle', 0.08);
+      }
+      correct() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 0.22, 'triangle', 0.18, i * 0.075);
+        });
+      }
+      wrong() {
+        this.tone(280, 0.15, 'sine', 0.14, 0);
+        this.tone(220, 0.2, 'sine', 0.14, 0.12);
+      }
+    }
+
+    const sfx = new KidSFX();
+
+    // =========================================================================
+    // 2. CONFETTI CELEBRATION
+    // =========================================================================
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cctx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#ec4899', '#f59e0b', '#38bdf8', '#10b981', '#a855f7', '#fde047'];
+      for (let i = 0; i < 55; i++) {
+        confettiPieces.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.28,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -4 - Math.random() * 9,
+          size: 6 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          life: 1.0
+        });
+      }
+    }
+
+    function tickConfetti() {
+      requestAnimationFrame(tickConfetti);
+      if (confettiPieces.length === 0) return;
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const p = confettiPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vrot;
+        p.life -= 0.014;
+        if (p.life <= 0) {
+          confettiPieces.splice(i, 1);
+          continue;
+        }
+        cctx.save();
+        cctx.globalAlpha = p.life;
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cctx.restore();
+      }
+    }
+    requestAnimationFrame(tickConfetti);
+
+    // =========================================================================
+    // 3. STATE, STICKERS & INDONESIAN TIME READING ENGINE
+    // =========================================================================
+    const STICKERS = [
+      { emoji: '&#127800;', name: 'Bunga Pagi', req: 1 },
+      { emoji: '&#129419;', name: 'Kupu-Kupu', req: 3 },
+      { emoji: '&#127752;', name: 'Pelangi Ceria', req: 6 },
+      { emoji: '&#129412;', name: 'Unicorn Waktu', req: 10 },
+      { emoji: '&#128081;', name: 'Putri 24 Jam', req: 15 },
+      { emoji: '&#127942;', name: 'Juara Jam!', req: 22 }
+    ];
+
+    let stars = 0;
+    try { stars = Number(localStorage.getItem('jam_ceria_stars') || 0); } catch (_) { stars = 0; }
+    let currentTab = 'explore'; // 'explore' | 'quiz' | 'set' | 'story'
+    let format24 = true;
+    let showMinuteHelp = true;
+
+    // Displayed clock time in total minutes [0..1439] (24-hour cycle!)
+    let totalMinutes = 7 * 60 + 30; // Default 07:30 Pagi
+
+    // Quiz / Challenge states
+    let quizLevel = 1;
+    let quizAnswer = null;
+    let quizAnswered = false;
+
+    let setLevel = 1;
+    let setTarget = { h24: 9, m: 15 };
+    let setSolved = false;
+
+    let storyAnswer = null;
+    let storyAnswered = false;
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function normalizeMinutes(mins) {
+      return ((Math.round(mins) % 1440) + 1440) % 1440;
+    }
+
+    function getParts(mins) {
+      const n = normalizeMinutes(mins);
+      const h24 = Math.floor(n / 60);
+      const m = n % 60;
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      let period = 'Malam';
+      let periodKey = 'malam';
+      let icon = '&#127769;';
+      if (h24 >= 4 && h24 < 11) {
+        period = 'Pagi'; periodKey = 'pagi'; icon = '&#9728;&#65039;';
+      } else if (h24 >= 11 && h24 < 15) {
+        period = 'Siang'; periodKey = 'siang'; icon = '&#127774;';
+      } else if (h24 >= 15 && h24 < 19) {
+        period = 'Sore'; periodKey = 'sore'; icon = '&#127751;';
+      }
+      return { h24, h12, m, period, periodKey, icon };
+    }
+
+    function describeIndonesianTime(h24, m) {
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      const nextH12 = (h12 % 12) + 1;
+      const { period } = getParts(h24 * 60 + m);
+      const pLower = period.toLowerCase();
+
+      let main = '';
+      let alt = '';
+      let tip = '';
+
+      if (m === 0) {
+        main = `Pukul ${h12} tepat ${pLower}`;
+        alt = `Jarum pendek tepat di angka <strong>${h12}</strong>, jarum panjang tepat di angka <strong>12</strong>.`;
+        tip = h24 >= 13
+          ? `&#128161; Info 24 Jam: Pukul ${h12} ${pLower} ditulis <strong>${pad2(h24)}:00</strong> (${h12} + 12 = ${h24}).`
+          : `&#128161; Setiap jarum panjang menunjuk angka 12, artinya menit ke-00 (tepat).`;
+      } else if (m === 15) {
+        main = `Pukul ${h12} lewat 15 menit`;
+        alt = `Sering disebut juga: <strong>Pukul ${h12} seperempat ${pLower}</strong>`;
+        tip = `&#128161; Angka 3 di jam analog artinya 3 × 5 = <strong>15 menit</strong> (seperempat jam).`;
+      } else if (m === 30) {
+        main = `Pukul ${h12} lewat 30 menit`;
+        alt = `Sering disebut juga: <strong>Setengah ${nextH12} ${pLower}</strong>`;
+        tip = `&#128161; Kenapa disebut <strong>setengah ${nextH12}</strong>? Karena sudah lewat 30 menit dari pukul ${h12}, jadi tinggal setengah jam lagi menuju pukul ${nextH12}!`;
+      } else if (m === 45) {
+        main = `Pukul ${h12} lewat 45 menit`;
+        alt = `Sering disebut juga: <strong>Pukul ${nextH12} kurang 15 menit</strong> (kurang seperempat)`;
+        tip = `&#128161; Jarum panjang di angka 9 = 45 menit. Tinggal 15 menit lagi sampai pukul ${nextH12}!`;
+      } else if (m > 45) {
+        const kurang = 60 - m;
+        main = `Pukul ${h12} lewat ${m} menit`;
+        alt = `Atau bisa disebut: <strong>Pukul ${nextH12} kurang ${kurang} menit</strong>`;
+        tip = `&#128161; Perhatikan jarum pendek! Meski sudah hampir sampai angka ${nextH12}, jamnya masih pukul <strong>${h12}</strong> selama jarum panjang belum menyentuh angka 12.`;
+      } else {
+        main = `Pukul ${h12} lewat ${m} menit`;
+        const mult5 = Math.floor(m / 5);
+        const rem = m % 5;
+        alt = `Waktu: <strong>${period}</strong> · Format 24 jam: <strong>${pad2(h24)}:${pad2(m)}</strong>`;
+        tip = rem === 0
+          ? `&#128161; Cara cepat: Jarum panjang di angka <strong>${mult5}</strong> → kalikan 5 → ${mult5} × 5 = <strong>${m} menit</strong>!`
+          : `&#128161; Cara cepat: Dari angka ${mult5 === 0 ? 12 : mult5} (${mult5 * 5} menit), hitung maju ${rem} garis kecil = <strong>${m} menit</strong>.`;
+      }
+
+      return { main, alt, tip };
+    }
+
+    function addStar(amount = 1) {
+      stars += amount;
+      try { localStorage.setItem('jam_ceria_stars', String(stars)); } catch (_) {}
+      document.getElementById('star-count').textContent = stars;
+      launchConfetti();
+    }
+
+    document.getElementById('star-count').textContent = stars;
+
+    // =========================================================================
+    // 4. INTERACTIVE COLORFUL ANALOG CLOCK RENDERER & HAND DRAGGING
+    // =========================================================================
+    const clockCanvas = document.getElementById('analog-clock');
+    const ctx = clockCanvas.getContext('2d');
+    const clockSize = 360;
+    const cx = clockSize / 2;
+    const cy = clockSize / 2;
+    const radius = 152;
+
+    const NUM_COLORS = [
+      '#ec4899', '#f43f5e', '#f97316', '#f59e0b',
+      '#10b981', '#06b6d4', '#3b82f6', '#6366f1',
+      '#8b5cf6', '#d946ef', '#ec4899', '#f43f5e'
+    ];
+
+    function cssVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function drawClock() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (clockCanvas.width !== clockSize * dpr) {
+        clockCanvas.width = clockSize * dpr;
+        clockCanvas.height = clockSize * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, clockSize, clockSize);
+
+      const { h12, m } = getParts(totalMinutes);
+      const isGalaxy = document.body.dataset.theme === 'galaxy';
+
+      // Outer colorful gradient bezel
+      const rimGrad = ctx.createLinearGradient(20, 20, clockSize - 20, clockSize - 20);
+      rimGrad.addColorStop(0, cssVar('--clock-rim-1') || '#ff7eb3');
+      rimGrad.addColorStop(1, cssVar('--clock-rim-2') || '#ffb86c');
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+
+      // Inner white/galaxy face
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--clock-face') || '#ffffff';
+      ctx.fill();
+
+      // Soft pastel minute progress wedge (pie slice from 12 to minute hand!)
+      if (m > 0) {
+        const startAng = -Math.PI / 2;
+        const endAng = startAng + (m / 60) * Math.PI * 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius - 14, startAng, endAng);
+        ctx.closePath();
+        ctx.fillStyle = cssVar('--clock-arc') || 'rgba(56, 189, 248, 0.16)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 60 Minute ticks
+      for (let i = 0; i < 60; i++) {
+        const ang = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const isHourTick = i % 5 === 0;
+        const rOuter = radius - 6;
+        const rInner = isHourTick ? radius - 18 : radius - 12;
+
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * rInner, cy + Math.sin(ang) * rInner);
+        ctx.lineTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
+        ctx.strokeStyle = isHourTick
+          ? NUM_COLORS[(i / 5) % 12]
+          : (isGalaxy ? 'rgba(255,255,255,0.28)' : 'rgba(100,80,110,0.24)');
+        ctx.lineWidth = isHourTick ? 3.5 : 1.6;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Outer minute helper badges (00, 05, 10, ..., 55)
+        if (isHourTick && showMinuteHelp) {
+          const rMin = radius + 8;
+          const mx = cx + Math.cos(ang) * rMin;
+          const my = cy + Math.sin(ang) * rMin;
+          ctx.font = '800 11px ui-rounded, system-ui, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pad2(i), mx, my);
+        }
+      }
+
+      // Hour numbers (1..12) colorful & crisp
+      for (let h = 1; h <= 12; h++) {
+        const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
+        const rNum = radius - 37;
+        const nx = cx + Math.cos(ang) * rNum;
+        const ny = cy + Math.sin(ang) * rNum;
+
+        const isActiveHour = h === h12;
+        if (isActiveHour && currentTab === 'explore') {
+          ctx.beginPath();
+          ctx.arc(nx, ny, 16, 0, Math.PI * 2);
+          ctx.fillStyle = isGalaxy ? 'rgba(244, 114, 182, 0.25)' : 'rgba(236, 72, 153, 0.14)';
+          ctx.fill();
+        }
+
+        ctx.font = '900 22px ui-rounded, system-ui, sans-serif';
+        ctx.fillStyle = isGalaxy ? '#fdf4ff' : NUM_COLORS[h % 12];
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(h), nx, ny);
+      }
+
+      // Subtle center decorative stars
+      ctx.save();
+      ctx.fillStyle = isGalaxy ? 'rgba(253, 224, 71, 0.22)' : 'rgba(244, 114, 182, 0.12)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Angles
+      const minuteAngle = (m / 60) * Math.PI * 2 - Math.PI / 2;
+      const hourAngle = (((h12 % 12) + m / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+
+      // HOUR HAND (Jarum Pendek - Bold Coral/Rose)
+      const hourLen = radius * 0.50;
+      const hx = cx + Math.cos(hourAngle) * hourLen;
+      const hy = cy + Math.sin(hourAngle) * hourLen;
+      ctx.save();
+      ctx.strokeStyle = cssVar('--hour-hand') || '#f43f5e';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(hourAngle) * 14, cy - Math.sin(hourAngle) * 14);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+
+      // Cute glowing knob on hour hand tip
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // MINUTE HAND (Jarum Panjang - Sleek Sky Blue)
+      const minLen = radius * 0.76;
+      const mx = cx + Math.cos(minuteAngle) * minLen;
+      const my = cy + Math.sin(minuteAngle) * minLen;
+      ctx.save();
+      ctx.strokeStyle = cssVar('--min-hand') || '#0ea5e9';
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(minuteAngle) * 18, cy - Math.sin(minuteAngle) * 18);
+      ctx.lineTo(mx, my);
+      ctx.stroke();
+
+      // Draggable sparkle ring on minute hand tip (when interactive)
+      if (currentTab === 'explore' || currentTab === 'set') {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = cssVar('--min-hand') || '#0ea5e9';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(mx, my, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Center pin
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+    }
+
+    // Dragging clock hands smoothly!
+    let draggingHand = null; // 'minute' | 'hour' | null
+    let lastDragMin = null;
+
+    function pointerToClock(e) {
+      const rect = clockCanvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * clockSize;
+      const y = ((e.clientY - rect.top) / rect.height) * clockSize;
+      return { x, y };
+    }
+
+    clockCanvas.addEventListener('pointerdown', (e) => {
+      if (currentTab !== 'explore' && currentTab !== 'set') return;
+      if (currentTab === 'set' && setSolved) return;
+
+      clockCanvas.setPointerCapture(e.pointerId);
+      const { x, y } = pointerToClock(e);
+      const { h12, m } = getParts(totalMinutes);
+
+      const minAng = (m / 60) * Math.PI * 2 - Math.PI / 2;
+      const hourAng = (((h12 % 12) + m / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+
+      const mx = cx + Math.cos(minAng) * (radius * 0.76);
+      const my = cy + Math.sin(minAng) * (radius * 0.76);
+      const hx = cx + Math.cos(hourAng) * (radius * 0.50);
+      const hy = cy + Math.sin(hourAng) * (radius * 0.50);
+
+      const dMin = Math.hypot(x - mx, y - my);
+      const dHour = Math.hypot(x - hx, y - hy);
+
+      if (dHour < 36 && dHour < dMin) {
+        draggingHand = 'hour';
+      } else {
+        draggingHand = 'minute';
+      }
+      lastDragMin = m;
+      updateClockFromPointer(x, y);
+    });
+
+    clockCanvas.addEventListener('pointermove', (e) => {
+      if (!draggingHand) return;
+      const { x, y } = pointerToClock(e);
+      updateClockFromPointer(x, y);
+    });
+
+    function stopDrag() {
+      draggingHand = null;
+      lastDragMin = null;
+    }
+    clockCanvas.addEventListener('pointerup', stopDrag);
+    clockCanvas.addEventListener('pointercancel', stopDrag);
+
+    function updateClockFromPointer(x, y) {
+      let ang = Math.atan2(y - cy, x - cx) + Math.PI / 2;
+      if (ang < 0) ang += Math.PI * 2;
+      const frac = ang / (Math.PI * 2); // 0..1
+
+      if (draggingHand === 'minute') {
+        let newMin = Math.round(frac * 60) % 60;
+        // Snap gently to multiples of 5 in Set Level 1 & 2 to make mobile touch super pleasant
+        if (currentTab === 'set' && setLevel <= 2) {
+          newMin = (Math.round(newMin / 5) * 5) % 60;
+        }
+        if (lastDragMin !== null) {
+          let delta = newMin - lastDragMin;
+          if (delta > 30) delta -= 60;
+          if (delta < -30) delta += 60;
+          if (delta !== 0) {
+            totalMinutes = normalizeMinutes(totalMinutes + delta);
+            lastDragMin = newMin;
+            sfx.tick();
+            syncExploreUI();
+          }
+        }
+      } else if (draggingHand === 'hour') {
+        const { h24, m } = getParts(totalMinutes);
+        const isPM = h24 >= 12;
+        const newH12 = Math.round(frac * 12) % 12; // 0..11
+        const newH24 = (isPM ? 12 : 0) + newH12;
+        const nextTotal = newH24 * 60 + m;
+        if (nextTotal !== totalMinutes) {
+          totalMinutes = nextTotal;
+          sfx.tick();
+          syncExploreUI();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. SYNC EXPLORE MODE UI
+    // =========================================================================
+    const daypartBadge = document.getElementById('daypart-badge');
+    const digitalDisplay = document.getElementById('digital-display');
+    const digitalSub = document.getElementById('digital-sub');
+    const readingMain = document.getElementById('reading-main');
+    const readingAlt = document.getElementById('reading-alt');
+    const readingTip = document.getElementById('reading-tip');
+
+    function syncExploreUI() {
+      const { h24, h12, m, period, periodKey, icon } = getParts(totalMinutes);
+      daypartBadge.innerHTML = `${icon} ${period}`;
+
+      if (format24) {
+        digitalDisplay.textContent = `${pad2(h24)}:${pad2(m)}`;
+        digitalSub.textContent = `Format 12 jam: ${pad2(h12)}:${pad2(m)} ${period}`;
+      } else {
+        digitalDisplay.textContent = `${pad2(h12)}:${pad2(m)}`;
+        digitalSub.textContent = `${period} · Format 24 jam: ${pad2(h24)}:${pad2(m)}`;
+      }
+
+      const info = describeIndonesianTime(h24, m);
+      readingMain.textContent = info.main;
+      readingAlt.innerHTML = info.alt;
+      readingTip.innerHTML = info.tip;
+
+      document.querySelectorAll('.day-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === periodKey);
+      });
+
+      drawClock();
+    }
+
+    // =========================================================================
+    // 6. MODE 2: TEBAK DIGITAL QUIZ (Analog -> Digital)
+    // =========================================================================
+    function generateTimeForLevel(lvl) {
+      const h12 = 1 + Math.floor(Math.random() * 12);
+      const isAfternoon = Math.random() > 0.5;
+      const h24 = (h12 % 12) + (isAfternoon ? 12 : 0);
+      let m = 0;
+      if (lvl === 1) {
+        const pool = [0, 15, 30, 45];
+        m = pool[Math.floor(Math.random() * pool.length)];
+      } else if (lvl === 2) {
+        m = Math.floor(Math.random() * 12) * 5;
+      } else {
+        m = Math.floor(Math.random() * 60);
+      }
+      return { h24, h12, m };
+    }
+
+    function startQuizQuestion() {
+      quizAnswered = false;
+      const q = generateTimeForLevel(quizLevel);
+      quizAnswer = q;
+      totalMinutes = q.h24 * 60 + q.m;
+      syncExploreUI();
+
+      const use24 = quizLevel === 3 && Math.random() > 0.4;
+      const { period } = getParts(totalMinutes);
+      document.getElementById('quiz-title').textContent = use24
+        ? `Pukul berapa ini? (Waktu: ${period} — Format 24 Jam)`
+        : `Lihat jam analog di samping! Pukul berapa ini?`;
+      document.getElementById('quiz-subtitle').textContent = use24
+        ? `Ingat ya: jika siang/sore/malam setelah jam 12 siang, tambahkan 12 pada angkanya!`
+        : `Perhatikan jarum pendek (jam) dan jarum panjang (menit).`;
+
+      const formatOpt = (t) => use24 ? `${pad2(t.h24)}:${pad2(t.m)}` : `${pad2(t.h12)}:${pad2(t.m)}`;
+      const correctStr = formatOpt(q);
+
+      // Smart pedagogical distractors (e.g., swapping hour/minute, +1 hour, +/- 5 min)
+      const candidates = [
+        { ...q, isCorrect: true },
+        { h24: (q.h24 + 1) % 24, h12: (q.h12 % 12) + 1, m: q.m },
+        { h24: q.h24, h12: q.h12, m: (q.m + 15) % 60 },
+        { h24: (q.h24 + 23) % 24, h12: ((q.h12 + 10) % 12) + 1, m: (q.m + 30) % 60 },
+        { h24: q.h24, h12: q.h12, m: (q.m + 5) % 60 }
+      ];
+
+      const seen = new Set([correctStr]);
+      const options = [{ label: correctStr, sub: describeIndonesianTime(q.h24, q.m).main, isCorrect: true }];
+
+      for (let i = 1; i < candidates.length && options.length < 4; i++) {
+        const c = candidates[i];
+        const s = formatOpt(c);
+        if (!seen.has(s)) {
+          seen.add(s);
+          options.push({ label: s, sub: use24 ? getParts(c.h24 * 60 + c.m).period : `Pukul ${c.h12} lewat ${c.m} mnt`, isCorrect: false });
+        }
+      }
+
+      // Shuffle options
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      const wrap = document.getElementById('quiz-options');
+      const fb = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('btn-quiz-next');
+      wrap.innerHTML = '';
+      fb.className = 'feedback-banner';
+      nextBtn.classList.add('hidden');
+
+      options.forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.innerHTML = `<span class="opt-time">${opt.label}</span><span class="opt-sub">${opt.isCorrect ? (use24 ? period : '') : ''}</span>`;
+        b.addEventListener('click', () => {
+          if (quizAnswered) return;
+          if (opt.isCorrect) {
+            quizAnswered = true;
+            b.classList.add('correct');
+            sfx.correct();
+            addStar(1);
+            const read = describeIndonesianTime(q.h24, q.m);
+            fb.className = 'feedback-banner show good';
+            fb.innerHTML = `&#127881; Hebat banget! Jawabannya <strong>${correctStr}</strong> (${read.main}). Kamu dapat +1 &#11088;!`;
+            nextBtn.classList.remove('hidden');
+          } else {
+            b.classList.add('wrong');
+            sfx.wrong();
+            fb.className = 'feedback-banner show try';
+            fb.innerHTML = `&#128170; Hampir tepat! Cek lagi ya: jarum pendek menunjuk jam <strong>${q.h12}</strong>, jarum panjang menunjuk menit ke-<strong>${pad2(q.m)}</strong>. Coba pilih lagi!`;
+          }
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    // =========================================================================
+    // 7. MODE 3: PUTAR JARUM (Digital -> Analog Challenge)
+    // =========================================================================
+    function startSetChallenge() {
+      setSolved = false;
+      setTarget = generateTimeForLevel(setLevel);
+      const { period } = getParts(setTarget.h24 * 60 + setTarget.m);
+      const read = describeIndonesianTime(setTarget.h24, setTarget.m);
+
+      // Start analog clock at 12:00 so she gets to drag it herself!
+      totalMinutes = (setTarget.h24 >= 12 ? 12 : 0) * 60;
+      syncExploreUI();
+
+      document.getElementById('set-target-digital').textContent = `${pad2(setTarget.h12)}:${pad2(setTarget.m)}`;
+      document.getElementById('set-reading-hint').innerHTML = `Atur jarum jam analog ke <strong>${read.main}</strong> (${period}). Seret jarum langsung di jam!`;
+      document.getElementById('set-feedback').className = 'feedback-banner';
+      document.getElementById('btn-check-set').classList.remove('hidden');
+      document.getElementById('btn-next-set').classList.add('hidden');
+    }
+
+    document.getElementById('btn-check-set').addEventListener('click', () => {
+      if (setSolved) return;
+      const cur = getParts(totalMinutes);
+      const fb = document.getElementById('set-feedback');
+
+      const exactHour = cur.h12 === setTarget.h12;
+      const minDiff = Math.min(Math.abs(cur.m - setTarget.m), 60 - Math.abs(cur.m - setTarget.m));
+      const minOk = setLevel === 3 ? minDiff <= 1 : cur.m === setTarget.m;
+
+      if (exactHour && minOk) {
+        setSolved = true;
+        sfx.correct();
+        addStar(2);
+        fb.className = 'feedback-banner show good';
+        fb.innerHTML = `&#127775; Keren sekali! Jarum jam tepat di <strong>${pad2(setTarget.h12)}:${pad2(setTarget.m)}</strong>! Kamu dapat +2 &#11088;!`;
+        document.getElementById('btn-check-set').classList.add('hidden');
+        document.getElementById('btn-next-set').classList.remove('hidden');
+      } else {
+        sfx.wrong();
+        fb.className = 'feedback-banner show try';
+        fb.innerHTML = `&#128269; Sekarang jam kamu di <strong>${pad2(cur.h12)}:${pad2(cur.m)}</strong>, sedangkan targetnya <strong>${pad2(setTarget.h12)}:${pad2(setTarget.m)}</strong>. Yuk putar sedikit lagi!`;
+      }
+    });
+
+    // =========================================================================
+    // 8. MODE 4: 24 JAM & SOAL CERITA DURASI (Age 10 SD)
+    // =========================================================================
+    const STORY_TEMPLATES = [
+      {
+        kind: '24jam',
+        gen() {
+          const items = [
+            { act: 'pulang sekolah', h12: 1, m: 30, pm: true },
+            { act: 'les menggambar', h12: 3, m: 15, pm: true },
+            { act: 'main sepeda sore', h12: 4, m: 45, pm: true },
+            { act: 'makan malam bersama keluarga', h12: 7, m: 0, pm: true },
+            { act: 'belajar sebelum tidur', h12: 8, m: 30, pm: true },
+            { act: 'berangkat sekolah pagi', h12: 6, m: 45, pm: false }
+          ];
+          const pick = items[Math.floor(Math.random() * items.length)];
+          const h24 = pick.pm ? (pick.h12 % 12) + 12 : (pick.h12 % 12);
+          const { period } = getParts(h24 * 60 + pick.m);
+          return {
+            badge: 'Konversi 24 Jam',
+            clockMins: h24 * 60 + pick.m,
+            question: `Nadia ${pick.act} pukul ${pad2(pick.h12)}:${pad2(pick.m)} ${period.toLowerCase()}. Jika ditulis dalam format 24 jam, menjadi pukul berapa?`,
+            hint: pick.pm
+              ? `Tips: Karena ${period.toLowerCase()} (setelah 12 siang), tambahkan 12 pada angka jamnya (${pick.h12} + 12)!`
+              : `Tips: Karena masih pagi (sebelum 12 siang), angka jamnya tetap sama.`,
+            correct: `${pad2(h24)}:${pad2(pick.m)}`,
+            wrongs: [
+              `${pad2((h24 + 12) % 24)}:${pad2(pick.m)}`,
+              `${pad2((h24 + 1) % 24)}:${pad2(pick.m)}`,
+              `${pad2((h24 + 23) % 24)}:${pad2((pick.m + 15) % 60)}`
+            ],
+            explain: `Pukul ${pad2(pick.h12)}:${pad2(pick.m)} ${period.toLowerCase()} dalam format 24 jam adalah <strong>${pad2(h24)}:${pad2(pick.m)}</strong>.`
+          };
+        }
+      },
+      {
+        kind: 'durasi',
+        gen() {
+          const activities = [
+            'les menari', 'membaca komik', 'menggambar', 'bermain piano', 'mengerjakan PR'
+          ];
+          const act = activities[Math.floor(Math.random() * activities.length)];
+          const startH = 14 + Math.floor(Math.random() * 5); // 14..18
+          const startM = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+          const dur = [30, 45, 60, 90][Math.floor(Math.random() * 4)];
+          const startTotal = startH * 60 + startM;
+          const endTotal = normalizeMinutes(startTotal + dur);
+          const endP = getParts(endTotal);
+          const durText = dur === 60 ? '1 jam' : (dur === 90 ? '1 jam 30 menit' : `${dur} menit`);
+
+          return {
+            badge: 'Hitung Lama Waktu',
+            clockMins: startTotal,
+            question: `Alya mulai ${act} pukul ${pad2(startH)}:${pad2(startM)} selama ${durText}. Pukul berapa Alya selesai?`,
+            hint: `Jam di samping menunjukkan waktu mulai (${pad2(startH)}:${pad2(startM)}). Hitung maju ${durText} dari situ!`,
+            correct: `${pad2(endP.h24)}:${pad2(endP.m)}`,
+            wrongs: [
+              `${pad2(getParts(endTotal + 15).h24)}:${pad2(getParts(endTotal + 15).m)}`,
+              `${pad2(getParts(endTotal - 15).h24)}:${pad2(getParts(endTotal - 15).m)}`,
+              `${pad2(getParts(endTotal + 60).h24)}:${pad2(getParts(endTotal + 60).m)}`
+            ],
+            explain: `${pad2(startH)}:${pad2(startM)} ditambah ${durText} sama dengan <strong>${pad2(endP.h24)}:${pad2(endP.m)}</strong>!`
+          };
+        }
+      }
+    ];
+
+    function startStoryQuestion() {
+      storyAnswered = false;
+      const tpl = STORY_TEMPLATES[Math.floor(Math.random() * STORY_TEMPLATES.length)];
+      const q = tpl.gen();
+      storyAnswer = q;
+
+      totalMinutes = q.clockMins;
+      syncExploreUI();
+
+      document.getElementById('story-badge').textContent = q.badge;
+      document.getElementById('story-question').textContent = q.question;
+      document.getElementById('story-hint').textContent = q.hint;
+
+      const seen = new Set([q.correct]);
+      const opts = [{ label: q.correct, isCorrect: true }];
+      for (const w of q.wrongs) {
+        if (!seen.has(w) && opts.length < 4) {
+          seen.add(w);
+          opts.push({ label: w, isCorrect: false });
+        }
+      }
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+
+      const wrap = document.getElementById('story-options');
+      const fb = document.getElementById('story-feedback');
+      const nextBtn = document.getElementById('btn-story-next');
+      wrap.innerHTML = '';
+      fb.className = 'feedback-banner';
+      nextBtn.classList.add('hidden');
+
+      opts.forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.innerHTML = `<span class="opt-time">${opt.label}</span>`;
+        b.addEventListener('click', () => {
+          if (storyAnswered) return;
+          if (opt.isCorrect) {
+            storyAnswered = true;
+            b.classList.add('correct');
+            sfx.correct();
+            addStar(2);
+            fb.className = 'feedback-banner show good';
+            fb.innerHTML = `&#127881; Pintar sekali! ${q.explain} (+2 &#11088;)`;
+            nextBtn.classList.remove('hidden');
+          } else {
+            b.classList.add('wrong');
+            sfx.wrong();
+            fb.className = 'feedback-banner show try';
+            fb.innerHTML = `&#128161; Belum pas, coba hitung pelan-pelan lagi ya! ${q.hint}`;
+          }
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['explore', 'quiz', 'set', 'story'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('active', id === tab);
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+      });
+      if (tab === 'explore') syncExploreUI();
+      if (tab === 'quiz') startQuizQuestion();
+      if (tab === 'set') startSetChallenge();
+      if (tab === 'story') startStoryQuestion();
+    }
+
+    document.getElementById('tab-explore').addEventListener('click', () => switchTab('explore'));
+    document.getElementById('tab-quiz').addEventListener('click', () => switchTab('quiz'));
+    document.getElementById('tab-set').addEventListener('click', () => switchTab('set'));
+    document.getElementById('tab-story').addEventListener('click', () => switchTab('story'));
+
+    // Theme switcher
+    document.querySelectorAll('.theme-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.body.dataset.theme = dot.dataset.theme;
+        document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        drawClock();
+      });
+    });
+
+    // Sound toggle
+    const btnSound = document.getElementById('btn-sound');
+    btnSound.addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      btnSound.innerHTML = sfx.enabled ? '&#128266; ON' : '&#128263; OFF';
+    });
+
+    // Minute helper toggle
+    document.getElementById('toggle-minute-help').addEventListener('change', (e) => {
+      showMinuteHelp = e.target.checked;
+      drawClock();
+    });
+
+    // 12h / 24h toggle
+    const fmt12 = document.getElementById('fmt-12');
+    const fmt24 = document.getElementById('fmt-24');
+    fmt12.addEventListener('click', () => {
+      format24 = false;
+      fmt12.classList.add('active'); fmt24.classList.remove('active');
+      syncExploreUI();
+    });
+    fmt24.addEventListener('click', () => {
+      format24 = true;
+      fmt24.classList.add('active'); fmt12.classList.remove('active');
+      syncExploreUI();
+    });
+
+    // Period quick selector (keeps minutes & relative clock angle, changes daypart!)
+    document.querySelectorAll('.day-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const { m } = getParts(totalMinutes);
+        const map = { pagi: 7, siang: 13, sore: 16, malam: 20 };
+        totalMinutes = map[btn.dataset.period] * 60 + m;
+        sfx.tick();
+        syncExploreUI();
+      });
+    });
+
+    // Quick adjust buttons in Explore
+    document.getElementById('btn-minus-5').addEventListener('click', () => { totalMinutes = normalizeMinutes(totalMinutes - 5); sfx.tick(); syncExploreUI(); });
+    document.getElementById('btn-plus-5').addEventListener('click', () => { totalMinutes = normalizeMinutes(totalMinutes + 5); sfx.tick(); syncExploreUI(); });
+    document.getElementById('btn-plus-15').addEventListener('click', () => { totalMinutes = normalizeMinutes(totalMinutes + 15); sfx.tick(); syncExploreUI(); });
+    document.getElementById('btn-plus-1h').addEventListener('click', () => { totalMinutes = normalizeMinutes(totalMinutes + 60); sfx.tick(); syncExploreUI(); });
+    document.getElementById('btn-random').addEventListener('click', () => {
+      totalMinutes = Math.floor(Math.random() * 24) * 60 + Math.floor(Math.random() * 12) * 5;
+      sfx.tick();
+      syncExploreUI();
+    });
+    document.getElementById('btn-now').addEventListener('click', () => {
+      const d = new Date();
+      totalMinutes = d.getHours() * 60 + d.getMinutes();
+      sfx.tick();
+      syncExploreUI();
+    });
+
+    // Quiz level buttons
+    document.querySelectorAll('[data-lvl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizLevel = Number(btn.dataset.lvl);
+        document.querySelectorAll('[data-lvl]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        startQuizQuestion();
+      });
+    });
+    document.getElementById('btn-quiz-next').addEventListener('click', startQuizQuestion);
+
+    // Set challenge buttons
+    document.querySelectorAll('[data-setlvl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setLevel = Number(btn.dataset.setlvl);
+        document.querySelectorAll('[data-setlvl]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        startSetChallenge();
+      });
+    });
+    document.getElementById('set-minus-5').addEventListener('click', () => { if (!setSolved) { totalMinutes = normalizeMinutes(totalMinutes - 5); sfx.tick(); syncExploreUI(); } });
+    document.getElementById('set-plus-1').addEventListener('click', () => { if (!setSolved) { totalMinutes = normalizeMinutes(totalMinutes + 1); sfx.tick(); syncExploreUI(); } });
+    document.getElementById('set-plus-5').addEventListener('click', () => { if (!setSolved) { totalMinutes = normalizeMinutes(totalMinutes + 5); sfx.tick(); syncExploreUI(); } });
+    document.getElementById('btn-next-set').addEventListener('click', startSetChallenge);
+
+    // Story next
+    document.getElementById('btn-story-next').addEventListener('click', startStoryQuestion);
+
+    // Sticker Modal
+    const stickerModal = document.getElementById('sticker-modal');
+    function openStickers() {
+      const grid = document.getElementById('sticker-grid');
+      grid.innerHTML = '';
+      let unlocked = 0;
+      STICKERS.forEach(st => {
+        const isOpen = stars >= st.req;
+        if (isOpen) unlocked++;
+        const card = document.createElement('div');
+        card.className = 'sticker-item' + (isOpen ? '' : ' locked');
+        card.innerHTML = `
+          <div class="sticker-emoji">${st.emoji}</div>
+          <div class="sticker-name">${st.name}</div>
+          <div class="sticker-req">${isOpen ? 'Terbuka!' : `Butuh ${st.req} &#11088;`}</div>
+        `;
+        grid.appendChild(card);
+      });
+      document.getElementById('sticker-summary').textContent =
+        `Kamu sudah mengumpulkan ${stars} bintang dan membuka ${unlocked} dari ${STICKERS.length} stiker!`;
+      stickerModal.classList.add('show');
+    }
+    document.getElementById('btn-stickers').addEventListener('click', openStickers);
+    document.getElementById('btn-close-stickers').addEventListener('click', () => stickerModal.classList.remove('show'));
+    stickerModal.addEventListener('click', (e) => { if (e.target === stickerModal) stickerModal.classList.remove('show'); });
+
+    // Initial render
+    syncExploreUI();
+  </script>
+</body>
+</html>
